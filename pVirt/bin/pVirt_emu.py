@@ -149,6 +149,7 @@ class pVirt():
         self.pvirt_vm_home = None
         self.self_machine = 'pc' # pc or q35
         self.pci = 'pci'
+        self.PCIn = 'pci.0'
         self.pvirtcfg = 'pVirt-Emulated.cfg'
 
     def help(self, arch='x86_64'):
@@ -209,7 +210,8 @@ class pVirt():
                     return {}
         except:
             return {}
-
+        if vmconfig['architecture'] in ['aarch64', 'AArch64']:
+            self.PCIn = 'pcie.0'
         if 'uuid' not in vmconfig.keys():
             vmconfig['uuid'] = uuid.uuid4().__str__()
         if 'vncpass' not in vmconfig.keys():
@@ -469,11 +471,16 @@ class pVirt():
                 pci(e).x6
             addr=0x7：for block device disk
                 pci(e).x7
-            addr=0x8: cd/dvd (multifunction=on)
+            addr=0x8: (multifunction=on)
                 pci(e).x8
+            addr=0x9: (multifunction=on)
+                pci(e).x9
             ...
             addr=0x11: for gpu/display 2
                     Dont Define: pci.0,addr=0x1
+            ...
+            addr=0xc : scsi cd/dvd
+            addr=0xd : sata cd/dvd
             ...
             addr=0x1f
         :param vmconfig:
@@ -481,31 +488,31 @@ class pVirt():
         '''
 
 
-        # '-device', 'pcie-pci-bridge,id=pcie.1,bus=pci.0,addr=0x11',
-        # '-device', 'pcie-pci-bridge,id=pcie.2,bus=pci.0,addr=0x12',
-        # '-device', 'pcie-pci-bridge,id=pcie.3,bus=pci.0,addr=0x13,chassis=13'
+        # '-device', f'pcie-pci-bridge,id=pcie.1,bus={self.PCIn},addr=0x11',
+        # '-device', f'pcie-pci-bridge,id=pcie.2,bus={self.PCIn},addr=0x12',
+        # '-device', f'pcie-pci-bridge,id=pcie.3,bus={self.PCIn},addr=0x13,chassis=13'
         pcieset_1 = [
-            '-device', 'pcie-root-port,chassis=1,id=pcie.x5,bus=pci.0,multifunction=on,addr=0x5',
-            '-device', 'pcie-root-port,chassis=9,id=pcie.x6,bus=pci.0,addr=0x6',
-            '-device', 'pcie-root-port,chassis=10,id=pcie.x7,bus=pci.0,addr=0x7',
-            '-device', 'pcie-root-port,chassis=11,id=pcie.x8,bus=pci.0,addr=0x8',
-            # '-device', 'piix3,id=piix3,chassis=12,id=pcie.x9,bus=pci.0,addr=0x9',
+            '-device', f'pcie-root-port,chassis=1,id=pcie.x5,bus={self.PCIn},multifunction=on,addr=0x5',
+            '-device', f'pcie-root-port,chassis=9,id=pcie.x6,bus={self.PCIn},addr=0x6',
+            '-device', f'pcie-root-port,chassis=10,id=pcie.x7,bus={self.PCIn},addr=0x7',
+            '-device', f'pcie-root-port,chassis=11,id=pcie.x8,bus={self.PCIn},addr=0x8',
+            # '-device', f'piix3,id=piix3,chassis=12,id=pcie.x9,bus={self.PCIn},addr=0x9',
         ]
-        pcieset_2 = [dev for n in range(2, 9) for dev in ('-device', f'pcie-root-port,chassis={n},id=pcie.x5.{n},bus=pci.0,addr=0x5.0x{n - 1}')]
-        # pcieset_3 = [dev for n in range(2, 9) for dev in ('-device', f'pcie-root-port,chassis={n+8},id=pcie.x6.{n},bus=pci.0,addr=0x6.0x{n - 1}')]
-        # pcieset_4 = [dev for n in range(2, 9) for dev in ('-device', f'pcie-root-port,chassis={n+16},id=pcie.x7.{n},bus=pci.0,addr=0x7.0x{n - 1}')]
+        pcieset_2 = [dev for n in range(2, 9) for dev in ('-device', f'pcie-root-port,chassis={n},id=pcie.x5.{n},bus={self.PCIn},addr=0x5.0x{n - 1}')]
+        # pcieset_3 = [dev for n in range(2, 9) for dev in ('-device', f'pcie-root-port,chassis={n+8},id=pcie.x6.{n},bus={self.PCIn},addr=0x6.0x{n - 1}')]
+        # pcieset_4 = [dev for n in range(2, 9) for dev in ('-device', f'pcie-root-port,chassis={n+16},id=pcie.x7.{n},bus={self.PCIn},addr=0x7.0x{n - 1}')]
         self.device_args2cfg(pcieset_1 + pcieset_2)
 
         # pcieset_n = []
         # classis_n = 1
         # for addr in [5, 6, 7]:
         #     pcieset_n += [
-        #         '-device', f'pcie-root-port,chassis={classis_n},id=pcie.x{addr},bus=pci.0,addr={hex(addr)},multifunction=on'
+        #         '-device', f'pcie-root-port,chassis={classis_n},id=pcie.x{addr},bus={self.PCIn},addr={hex(addr)},multifunction=on'
         #     ]
         #     classis_n += 1
         #     for n in range(2, 9):
         #         pcieset_n += [
-        #             '-device', f'pcie-root-port,chassis={classis_n},id=pcie.x{addr}.{n},bus=pci.0,addr=0x{addr}.0x{n - 1}'
+        #             '-device', f'pcie-root-port,chassis={classis_n},id=pcie.x{addr}.{n},bus={self.PCIn},addr=0x{addr}.0x{n - 1}'
         #         ]
         #         classis_n += 1
 
@@ -565,14 +572,24 @@ class pVirt():
         for cdvd in cdroms:
             cdvd_mode = cdvd['mode']
             cdvd_file = cdvd['file']
-            if cdvd_mode == 'VirtIO':
-                virtio_cdroms.append(cdvd_file)
-            elif cdvd_mode == 'SCSI':
-                scsi_cdroms.append(cdvd_file)
-            elif cdvd_mode == 'SATA':
-                sata_cdroms.append(cdvd_file)
-            elif cdvd_mode == 'IDE':
-                ide_cdroms.append(cdvd_file)
+            if vmconfig['architecture'] == 'x86_64':
+                if cdvd_mode == 'VirtIO':
+                    virtio_cdroms.append(cdvd_file)
+                elif cdvd_mode == 'SCSI':
+                    scsi_cdroms.append(cdvd_file)
+                elif cdvd_mode == 'SATA':
+                    sata_cdroms.append(cdvd_file)
+                elif cdvd_mode == 'IDE':
+                    ide_cdroms.append(cdvd_file)
+            elif vmconfig['architecture'] in ['aarch64', 'AArch64']:
+                if cdvd_mode == 'VirtIO':
+                    scsi_cdroms.append(cdvd_file)
+                elif cdvd_mode == 'SCSI':
+                    scsi_cdroms.append(cdvd_file)
+                elif cdvd_mode == 'SATA':
+                    scsi_cdroms.append(cdvd_file)
+                elif cdvd_mode == 'IDE':
+                    scsi_cdroms.append(cdvd_file)
 
         if virtio_disks:
             for ind, disk in enumerate(virtio_disks):
@@ -586,7 +603,7 @@ class pVirt():
 
         if scsi_disks:
             diskdrive.append('-device')
-            diskdrive.append('lsi,id=lsi0,bus=pci.0,addr=0x3')
+            diskdrive.append(f'lsi,id=lsi0,bus={self.PCIn},addr=0x3')
             for ind, disk in enumerate(scsi_disks):
                 # """PCI.0,addr=0x3"""
                 if ind >= (15*8):
@@ -600,7 +617,7 @@ class pVirt():
 
         if sata_disks:
             diskdrive.append('-device')
-            diskdrive.append(f'ahci,id=ahci0,bus=pci.0,addr=0x4')
+            diskdrive.append(f'ahci,id=ahci0,bus={self.PCIn},addr=0x4')
             for ind, disk in enumerate(sata_disks):
                 # """PCI.0,addr=0x4"""
                 if ind >= 32:
@@ -635,7 +652,8 @@ class pVirt():
 
         if sata_cdroms:
             diskdrive.append('-device')
-            diskdrive.append('ich9-ahci,id=ihci1,bus=pcie.x8,addr=0x1')
+            diskdrive.append(f'ich9-ahci,id=ihci1,bus={self.PCIn},addr=0xc')
+            # diskdrive.append('ich9-ahci,id=ihci1,bus=pcie.x8,addr=0x1')
             for ind, cdrom in enumerate(sata_cdroms):
                 if ind >= 32:
                     break
@@ -646,8 +664,10 @@ class pVirt():
 
         if scsi_cdroms:
             diskdrive.append('-device')
-            diskdrive.append(f'virtio-scsi-pci,id=cd-scsi0,bus=pcie.x8,addr=0x2')
+            diskdrive.append(f'virtio-scsi-pci,id=cd-scsi0,bus={self.PCIn},addr=0xd')
+            # diskdrive.append(f'virtio-scsi-pci,id=cd-scsi0,bus=pcie.x8,addr=0x2')
             for ind, cdrom in enumerate(scsi_cdroms):
+
                 if ind >= (15*8):
                     break
                 x = int(ind // 15)
@@ -698,18 +718,21 @@ class pVirt():
          ]
 
         if vmconfig['architecture'] == 'x86_64':
-            # '''显卡要独占一个pci一级槽位'''
-            # this config for machine pc, not q35.
             accessory = [
                 # "-vga", "std",
-                # "-device", f"qxl-vga,id=video0,ram_size=16777216,vgamem_mb=16,bus=pci.0,addr={hex(11)}",
-                # "-device", f"secondary-vga,id=vga0,ram_size=16777216,vgamem_mb=16,bus=pci.0,addr={hex(11)}",
-                '-device', f'vmware-svga,id=vga1,vgamem_mb=16,bus=pci.0,addr={hex(11)}',
-                # '-device', f'cirrus-vga,id=vga2,vgamem_mb=16,bus=pci.0,addr={hex(11)}',
-                # '-device', f'VGA,id=vga3,vgamem_mb=16,bus=pci.0,addr={hex(11)}',
+                # "-device", f"qxl-vga,id=video0,ram_size=16777216,vgamem_mb=16,bus={self.PCIn},addr={hex(11)}",
+                # "-device", f"secondary-vga,id=vga0,ram_size=16777216,vgamem_mb=16,bus={self.PCIn},addr={hex(11)}",
+                '-device', f'vmware-svga,id=vga1,vgamem_mb=16,bus={self.PCIn},addr=0x11',
+                # '-device', f'cirrus-vga,id=vga2,vgamem_mb=16,bus={self.PCIn},addr={hex(11)}',
+                # '-device', f'VGA,id=vga3,vgamem_mb=16,bus={self.PCIn},addr={hex(11)}',
             ] + usb_pci_define
+            pass
+            # '''显卡要独占一个pci一级槽位'''
+            # this config for machine pc, not q35.
         else:
-            accessory = usb_pci_define
+            accessory = [
+                '-device', f'vmware-svga,id=vga1,vgamem_mb=16,bus={self.PCIn},addr=0x11',
+            ] + usb_pci_define
 
         if vmconfig['os_family'] == 'Windows':
             return accessory
@@ -720,9 +743,9 @@ class pVirt():
         accessory2 = []
         accessory2.append('-serial')
         accessory2.append('vc')
-        if vmconfig['architecture'] == 'aarch64':
-            accessory2.append('-vga')
-            accessory2.append('std')
+        # if vmconfig['architecture'] == 'aarch64':
+        #     accessory2.append('-vga')
+        #     accessory2.append('std')
         return accessory2
 
     def boot_function(self, define_yaml: str) -> bool:
@@ -790,6 +813,7 @@ class pVirt():
             return False
 
     def vsystem_function(self, define_yaml, action_name):
+        print('pVirt Class', action_name)
         vmconfig = self.define_function(define_yaml=define_yaml)
         if not vmconfig:
             return False
@@ -897,5 +921,5 @@ class pVirt():
 
 if __name__ == '__main__':
     pass
-    # q = pVirt()
-    # q.boot_function(define_yaml='E:\\datastore1\\pVirt-svc-001\\pVirt-svc-001.yaml')
+    q = pVirt()
+    q.boot_function(define_yaml='D:\\pVirt-Datastore1\\pVirt-001-rhel-alt\\pVirt-001-rhel-alt.yaml')
