@@ -89,7 +89,7 @@ def layouts(access_to: str = None):
                 all_to(path)
 
 
-            with ui.column().classes("h-full w-56 bg-gray-200 p-2 z-50 overflow-auto").style('overflow-x: auto;'):
+            with ui.column().classes("h-full w-56 bg-gray-200 p-2 z-50 overflow-auto bg-white").style('overflow-x: auto;'):
                 # 构建左侧菜单
                 def render_menu_item(item, level=0):
                     children = item.get('children', [])
