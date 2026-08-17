@@ -1,0 +1,10 @@
+users:
+  admin:
+    enabled: true
+    password: $2b$12$mEtcS4s/lkA6UC4FMIA.JOkP64Ca8dtN3J.KrmVAdScBQupc7IG7m
+    role: administrator
+
+  root:
+    enabled: true
+    password: $2b$12$mEtcS4s/lkA6UC4FMIA.JOkP64Ca8dtN3J.KrmVAdScBQupc7IG7m
+    role: administrator
