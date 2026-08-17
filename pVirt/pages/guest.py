@@ -346,7 +346,7 @@ def qemuvm():
                             for dsk_ntmp in config['disks']:
                                 dsk_alls += dsk_ntmp['size']
                             free_local = int(selected_store['free']) - int(dsk_alls)
-                            ui.label(f"数据存储: {selected_store['label']} 剩余容量 {free_local} GB.").classes('orange-400 text-sm w-full')
+                            ui.label(f"数据存储: {selected_store['label']} 剩余容量 {free_local} GB.").classes('orange-400 text-sm w-full text-orange-400')
                         with disk_display_container:
                             for disk in config['disks']:
                                 with ui.row().classes('items-center gap-2 bg-grey-200 p-1 rounded w-full text-blue-900'):
@@ -592,7 +592,7 @@ def qemuvm():
                             ui.icon('add', color='primary', size='xs')
                         # ui.label('磁盘:').classes('text-xs font-bold text-black')
                         # add_disk_btn = ui.button(icon='add', on_click=lambda: add_disk_entry(disk_container)).props('dense outline').classes('text-sm text-black')
-                    disk_display_container = ui.column().classes('w-full gap-1 mt-2')  # 显示已保存的磁盘
+                    disk_display_container = ui.column().classes('w-full gap-1 mt-2 text-black')  # 显示已保存的磁盘
                     datastore_display_free = ui.column().classes('w-full gap-1 text-orange-400')
                     disk_container = ui.column().classes('w-full gap-1 text-black')  # 用于添加新磁盘的编辑行
 
@@ -603,7 +603,7 @@ def qemuvm():
                         ui.label('网络适配器:').classes('text-xs font-bold text-black')
                         with ui.label().classes('text-xs font-bold text-blue').on('click', lambda: add_adapter_entry()):
                             ui.icon('add', color='primary', size='xs')
-                    adapter_display_container = ui.column().classes('w-full gap-1 mt-2')  # 显示已保存的网络适配器
+                    adapter_display_container = ui.column().classes('w-full gap-1 mt-2 text-black')  # 显示已保存的网络适配器
                     adapter_container = ui.column().classes('w-full gap-1 text-black')
 
                     refresh_adapter_display()
@@ -624,7 +624,7 @@ def qemuvm():
                         ui.label('CD/DVD:').classes('text-xs font-bold text-black')
                         with ui.label().classes('text-xs font-bold text-blue').on('click', lambda: add_cdrom_entry()):
                             ui.icon('add', color='primary', size='xs')
-                    cdrom_display = ui.column().classes('w-full gap-1 mt-2')  # 显示已保存的网络适配器
+                    cdrom_display = ui.column().classes('w-full gap-1 mt-2 text-black')  # 显示已保存的网络适配器
                     cdrom_selectr = ui.column().classes('w-full gap-1 text-black')
 
 
@@ -646,20 +646,20 @@ def qemuvm():
                     ui.label('确认以下配置：').classes('text-xs text-blue-700')
                     # 显示摘要
                     with ui.column().classes('gap-1 text-xs text-blue-700'):
-                        ui.label(f"虚拟机名称: {config['name'] or '未命名'}")
-                        ui.label(f"操作系统: {config['os_family']} {config['os_version']}")
-                        ui.label(f"存储: {config['storage'] or '未选择'}")
-                        ui.label(f"CPU: {config['cpu_sockets']} 槽位 × {config['cpu_cores']} 核心 = {config['cpu_sockets'] * config['cpu_cores']} 线程")
-                        ui.label(f"内存: {config['memory']} {config['memory_unit']}")
-                        ui.label(f"网络适配器: {len(config['networks'])} 个")
+                        ui.label(f"虚拟机名称: {config['name'] or '未命名'}").classes('text-black')
+                        ui.label(f"操作系统: {config['os_family']} {config['os_version']}").classes('text-black')
+                        ui.label(f"存储: {config['storage'] or '未选择'}").classes('text-black')
+                        ui.label(f"CPU: {config['cpu_sockets']} 槽位 × {config['cpu_cores']} 核心 = {config['cpu_sockets'] * config['cpu_cores']} 线程").classes('text-black')
+                        ui.label(f"内存: {config['memory']} {config['memory_unit']}").classes('text-black')
+                        ui.label(f"网络适配器: {len(config['networks'])} 个").classes('text-black')
                         for idx, nic in enumerate(config['networks']):
                             ui.label(f"适配器{idx + 1}: {nic['mode']}").classes('text-green')
-                        ui.label(f"启动模式: {config['boot_mode'].upper()}")
-                        ui.label(f"磁盘: {len(config['disks'])} 个")
+                        ui.label(f"启动模式: {config['boot_mode'].upper()}").classes('text-black')
+                        ui.label(f"磁盘: {len(config['disks'])} 个").classes('text-black')
                         for idx, disk in enumerate(config['disks']):
                             ui.label(f"磁盘{idx + 1}: {disk['mode']} {disk['size']} GB.").classes('text-green')
                         # ui.label(f"CD/DVD: {config['cdrom'] or '无'}")
-                        ui.label(f"CD/DVD: {len(config['cdroms'])} 个")
+                        ui.label(f"CD/DVD: {len(config['cdroms'])} 个").classes('text-black')
                         for idx, cdrom in enumerate(config['cdroms']):
                             ui.label(f"ISO:{idx + 1}: {cdrom['mode']} {cdrom['path']}").classes('text-green')
 
