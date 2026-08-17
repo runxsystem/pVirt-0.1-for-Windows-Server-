@@ -1,0 +1,21 @@
+roles:
+
+  administrator:
+    vm.create: true
+    vm.delete: true
+    vm.console: true
+    storage.manage: true
+
+
+  operator:
+    vm.create: false
+    vm.delete: false
+    vm.console: true
+    storage.manage: false
+
+
+  viewer:
+    vm.create: false
+    vm.delete: false
+    vm.console: false
+    storage.manage: false
