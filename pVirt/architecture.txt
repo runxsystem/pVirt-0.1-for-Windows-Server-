@@ -1,0 +1,78 @@
+                 Browser
+                    |
+              NiceGUI Web UI
+                    |
+        ---------------------------
+        |                         |
+    用户认证                    API层
+        |                         |
+     session                 FastAPI/Flask
+                                  |
+                         QEMU/libvirt/qmp
+                                  |
+                              KVM/QEMU
+
+
+
+pvirt/
+├── main.py                 # 主入口
+├── config.py               # 配置
+│
+├── auth/
+│   ├── login.py            # 登录页面
+│   ├── session.py          # session管理
+│   └── user.py             # 用户管理
+│
+├── pages/
+│   ├── dashboard.py        # 主界面
+│   ├── vm.py               # 虚拟机管理
+│   └── storage.py
+│
+├── qemu/
+│   ├── manager.py          # qemu管理
+│   ├── monitor.py          # QMP
+│   └── network.py
+│
+└── api/
+    └── vm_api.py
+
+
+
+
+
+ pvirt/
+│
+├── main.py
+│
+├── config/
+│   ├── users.yaml
+│   └── config.yaml
+│
+├── data/
+│   └── sessions/
+│
+├── auth/
+│   ├── user.py
+│   ├── session.py
+│   └── create_user.py
+│
+└── pages/
+    └── dashboard.py
+
+
+
+
+图标名称 (Icon Name)	描述	图标名称 (Icon Name)	描述
+home	首页	settings	设置
+dashboard	仪表盘	person / account_circle	用户/个人资料
+storage	存储	help	帮助
+cloud	云服务	search	搜索
+security	安全	download / upload	下载 / 上传
+notifications	通知	info	信息
+menu	菜单	warning	警告
+refresh	刷新	error	错误
+add / remove	增加 / 减少	check_circle / cancel	成功 / 取消
+edit / delete	编辑 / 删除	more_vert	更多选项（垂直）
+
+
+
